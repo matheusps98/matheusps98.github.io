@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumo — editor de vídeos que respeita seus vídeos</title>
+<meta name="description" content="Lumo é um editor de vídeos para Android e Windows: timeline multifaixas, legendas automáticas e vozes neurais geradas no próprio aparelho, cor profissional e exportação em até 4K sem marca-d'água.">
+<meta property="og:title" content="Lumo — editor de vídeos">
+<meta property="og:description" content="Edite como profissional. Seus vídeos nunca saem do seu aparelho.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 148 148'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF9F0A'/%3E%3Cstop offset='1' stop-color='%23FF2D78'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='148' height='148' rx='34' fill='%23141416'/%3E%3Cpath d='M54 40 L110 74 L54 108 Z' fill='url(%23g)' stroke='url(%23g)' stroke-width='10' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000; --s1: #0E0E0F; --s2: #161617; --stroke: #232325;
+    --text: #F5F5F7; --soft: #C7C7CC; --dim: #8E8E93;
+    --a: #FF9F0A; --b: #FF2D78;
+    --grad: linear-gradient(90deg, var(--a), var(--b));
+    --beach: radial-gradient(circle at 68% 30%, #FFE9B8 0 5%, rgba(255,214,150,.45) 6%, transparent 22%), linear-gradient(180deg, #F2A66E 0%, #E07A66 34%, #8C5C78 47%, #2F4F7A 48%, #1D3558 64%, #D8B888 65%, #A8845A 100%);
+    --sea: linear-gradient(180deg, #9CC6E8 0%, #5F97C8 45%, #1F5F8F 46%, #0F3A5E 100%);
+    --sand: radial-gradient(ellipse at 40% 40%, rgba(255,255,255,.35) 0, transparent 40%), linear-gradient(180deg, #E8C9A0 0%, #B8915F 100%);
+    --mountain: linear-gradient(155deg, transparent 52%, #1F2A36 52.5%), linear-gradient(210deg, transparent 56%, #33465A 56.5%), radial-gradient(circle at 30% 28%, #FFF3D6 0 5%, transparent 6%), linear-gradient(180deg, #8FB0D0 0%, #E6D2B8 100%);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* topo */
+  header { position: sticky; top: 0; z-index: 10; background: rgba(0,0,0,.72); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid rgba(255,255,255,.06); }
+  .nav { height: 64px; display: flex; align-items: center; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand b { font-size: 22px; font-weight: 800; letter-spacing: -.8px; }
+  .nav nav { display: flex; gap: 22px; margin-left: auto; font-size: 14px; color: var(--soft); }
+  .nav nav a { text-decoration: none; }
+  .nav nav a:hover { color: var(--text); }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 22px; font-weight: 700; font-size: 15px; text-decoration: none; border: 0; }
+  .pill.light { background: var(--text); color: #000; }
+  .pill.ghost { background: var(--s2); color: var(--text); border: 1px solid #2C2C2E; }
+  .pill.sm { height: 36px; padding: 0 16px; font-size: 13px; }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; padding: 84px 0 40px; }
+  .hero::before { content: ""; position: absolute; inset: -20% -10% auto; height: 640px; background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(255,105,60,.26), transparent 70%); pointer-events: none; }
+  .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--s1); border: 1px solid var(--stroke); font-size: 13px; color: var(--soft); }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 4px; background: var(--grad); }
+  h1 { margin: 20px 0 0; font-size: clamp(40px, 6vw, 72px); line-height: 1.02; letter-spacing: -2.4px; font-weight: 300; }
+  h1 strong { font-weight: 800; }
+  .lead { margin: 22px 0 0; max-width: 520px; font-size: 19px; color: var(--soft); }
+  .ctas { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .note { margin-top: 14px; font-size: 13px; color: var(--dim); }
+
+  /* aparelho */
+  .stage { position: relative; height: 600px; }
+  .phone { position: absolute; left: 50%; top: 0; width: 290px; height: 600px; margin-left: -145px; border-radius: 44px; background: #0A0A0B; border: 1px solid #2A2A2D; box-shadow: 0 40px 120px rgba(255,80,60,.16), 0 30px 80px rgba(0,0,0,.8); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .phone .bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 0; }
+  .phone .bar span { font-size: 12px; font-weight: 600; }
+  .phone .bar em { font-style: normal; font-size: 11px; font-weight: 700; color: #000; background: var(--text); padding: 4px 10px; border-radius: 12px; }
+  .preview { position: relative; flex: 1; border-radius: 18px; overflow: hidden; background: var(--beach); }
+  .preview .cap { position: absolute; left: 10px; right: 10px; bottom: 18%; text-align: center; font-weight: 900; font-size: 19px; line-height: 1.15; text-shadow: 0 2px 6px rgba(0,0,0,.55); }
+  .preview .cap span { color: #FFD54A; }
+  .tl { height: 132px; border-radius: 16px; background: #050505; border: 1px solid var(--s2); position: relative; overflow: hidden; padding: 10px; }
+  .row { position: absolute; left: 10px; right: 10px; height: 34px; display: flex; gap: 3px; }
+  .row .c { border-radius: 7px; }
+  .r1 { top: 12px; } .r2 { top: 54px; height: 18px; } .r3 { top: 80px; height: 18px; } .r4 { top: 104px; height: 18px; }
+  .txt { background: rgba(232,192,122,.16); border: 1px solid rgba(232,192,122,.45); color: #E8C07A; font-size: 9px; font-weight: 700; padding: 0 6px; display: flex; align-items: center; border-radius: 6px; }
+  .fx { background: rgba(143,200,240,.14); border: 1px solid rgba(143,200,240,.45); color: #8FC8F0; font-size: 9px; font-weight: 700; padding: 0 6px; display: flex; align-items: center; border-radius: 6px; }
+  .mus { width: 100%; background: rgba(127,209,166,.12); border: 1px solid rgba(127,209,166,.4); border-radius: 6px; display: flex; align-items: center; gap: 2px; padding: 0 6px; overflow: hidden; }
+  .mus i { flex: 0 0 2px; border-radius: 1px; background: rgba(127,209,166,.8); }
+  .head { position: absolute; top: 4px; bottom: 4px; left: 46%; width: 2px; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.6); }
+  .float { position: absolute; padding: 12px 14px; border-radius: 16px; background: rgba(14,14,15,.92); border: 1px solid var(--stroke); box-shadow: 0 20px 50px rgba(0,0,0,.6); font-size: 13px; display: flex; align-items: center; gap: 10px; }
+  .float b { display: block; font-size: 14px; }
+  .float small { color: var(--dim); }
+  .f1 { left: 0; top: 90px; } .f2 { right: -10px; top: 210px; } .f3 { left: 6px; bottom: 150px; }
+  .chip { width: 34px; height: 34px; border-radius: 11px; background: var(--grad); display: grid; place-items: center; color: #000; font-weight: 900; font-size: 12px; }
+
+  /* faixa de confiança */
+  .strip { border-top: 1px solid var(--s2); border-bottom: 1px solid var(--s2); background: #050505; }
+  .strip .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .strip div > div { padding: 22px 8px; text-align: center; }
+  .strip strong { display: block; font-size: 22px; letter-spacing: -.5px; }
+  .strip span { font-size: 13px; color: var(--dim); }
+
+  section { padding: 96px 0; }
+  .kicker { font-size: 12px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--dim); }
+  h2 { margin: 12px 0 0; font-size: clamp(30px, 4vw, 46px); font-weight: 300; letter-spacing: -1.4px; line-height: 1.08; }
+  h2 strong { font-weight: 800; }
+  .sub { margin: 16px 0 0; max-width: 620px; color: var(--soft); font-size: 17px; }
+
+  /* recursos */
+  .grid { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { position: relative; padding: 26px; border-radius: 24px; background: var(--s1); border: 1px solid var(--stroke); overflow: hidden; }
+  .card:hover { border-color: #3A3A3C; }
+  .card .ic { width: 44px; height: 44px; border-radius: 14px; background: var(--s2); border: 1px solid var(--stroke); display: grid; place-items: center; }
+  .card h3 { margin: 18px 0 6px; font-size: 18px; letter-spacing: -.3px; }
+  .card p { margin: 0; color: var(--dim); font-size: 15px; }
+  .card.wide { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+  .wheels { display: flex; gap: 14px; justify-content: center; }
+  .wheel { width: 86px; height: 86px; border-radius: 50%; background: radial-gradient(circle, #8E8E93 0, rgba(142,142,147,0) 70%), conic-gradient(from 90deg, #FF453A, #FFD60A, #32D74B, #64D2FF, #0A84FF, #BF5AF2, #FF375F, #FF453A); position: relative; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+  .wheel i { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid #fff; }
+
+  /* privacidade */
+  .privacy { background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(255,45,120,.12), transparent 70%), #050505; border-top: 1px solid var(--s2); border-bottom: 1px solid var(--s2); }
+  .pv { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .checks { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px; }
+  .checks li { display: flex; gap: 12px; align-items: flex-start; color: var(--soft); }
+  .checks svg { flex: 0 0 auto; margin-top: 3px; }
+  .device { border-radius: 28px; background: var(--s1); border: 1px solid var(--stroke); padding: 28px; }
+  .flow { display: grid; gap: 10px; }
+  .flow div { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--s2); border: 1px solid var(--stroke); font-size: 14px; }
+  .flow div b { margin-left: auto; font-size: 12px; color: #32D74B; }
+
+  /* preços */
+  .plans { margin-top: 48px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 900px; }
+  .plan { padding: 30px; border-radius: 28px; background: var(--s1); border: 1px solid var(--stroke); }
+  .plan.pro { border: 2px solid var(--a); background: linear-gradient(180deg, rgba(255,159,10,.07), rgba(255,45,120,.04)); }
+  .plan h3 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 10px; }
+  .tag { padding: 3px 8px; border-radius: 7px; background: var(--grad); color: #000; font-size: 10px; font-weight: 900; letter-spacing: .6px; }
+  .price { margin: 10px 0 0; font-size: 38px; font-weight: 800; letter-spacing: -1.2px; }
+  .price small { font-size: 15px; font-weight: 500; color: var(--dim); letter-spacing: 0; }
+  .plan ul { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; color: var(--soft); font-size: 15px; }
+  .plan li::before { content: "✓"; color: var(--a); font-weight: 800; margin-right: 10px; }
+
+  /* faq */
+  .faq { margin-top: 40px; max-width: 820px; display: grid; gap: 10px; }
+  details { border-radius: 18px; background: var(--s1); border: 1px solid var(--stroke); padding: 18px 22px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 16px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary::after { content: "+"; color: var(--dim); font-weight: 400; font-size: 20px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p { margin: 12px 0 0; color: var(--soft); }
+
+  /* rodapé */
+  .cta-end { text-align: center; padding: 100px 0 90px; }
+  footer { border-top: 1px solid var(--s2); padding: 28px 0 40px; color: var(--dim); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; }
+  footer nav { display: flex; gap: 20px; margin-left: auto; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--text); }
+
+  @media (max-width: 900px) {
+    .hero-grid, .pv, .card.wide { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .card.wide { grid-column: span 2; }
+    .stage { height: 560px; }
+    .nav nav { display: none; }
+    .strip .wrap { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 620px) {
+    .grid, .plans { grid-template-columns: 1fr; }
+    .card.wide { grid-column: auto; }
+    .float { display: none; }
+    section { padding: 72px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#" aria-label="Lumo, início">
+      <svg width="30" height="30" viewBox="0 0 148 148" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9F0A"/><stop offset="1" stop-color="#FF2D78"/></linearGradient></defs><rect width="148" height="148" rx="34" fill="#141416"/><path d="M54 40 L110 74 L54 108 Z" fill="url(#lg)" stroke="url(#lg)" stroke-width="10" stroke-linejoin="round"/><circle cx="54" cy="40" r="7" fill="#FFF3C4"/></svg>
+      <b class="grad-text">lumo</b>
+    </a>
+    <nav aria-label="Seções">
+      <a href="#recursos">Recursos</a>
+      <a href="#privacidade">Privacidade</a>
+      <a href="#planos">Planos</a>
+      <a href="#perguntas">Perguntas</a>
+    </nav>
+    <a class="pill light sm" href="#baixar">Baixar</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><i></i> Editor de vídeos para Android e Windows</span>
+        <h1>Edite como <strong>profissional</strong>.<br>Seus vídeos ficam <strong class="grad-text">com você</strong>.</h1>
+        <p class="lead">Timeline multifaixas, legendas automáticas, vozes neurais e cor de cinema — tudo processado no seu aparelho, sem conta e sem enviar nada para a nuvem.</p>
+        <div class="ctas" id="baixar">
+          <a class="pill light" href="#perguntas">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#000" aria-hidden="true"><path d="M3.6 2.3 13.8 12 3.6 21.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Zm11.6 11.1 2.5 2.5-11.8 6.7 9.3-9.2Zm3.7-3.1 2.7 1.5c.8.5.8 1.6 0 2.1l-2.7 1.5-2.8-2.8 2.8-2.3ZM5.9 1.4l11.8 6.7-2.5 2.5L5.9 1.4Z"/></svg>
+            Em breve na Google Play
+          </a>
+          <a class="pill ghost" href="#perguntas">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10 4.5v7H3zM11 4.4 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z"/></svg>
+            Windows em breve
+          </a>
+        </div>
+        <p class="note">Grátis · sem marca-d'água · funciona offline</p>
+      </div>
+
+      <div class="stage" aria-hidden="true">
+        <div class="phone">
+          <div class="bar"><span>Viagem Floripa</span><em>Exportar</em></div>
+          <div class="preview"><div class="cap">Hoje eu vou <span>mostrar</span><br>como editar</div></div>
+          <div class="tl">
+            <div class="row r1">
+              <span class="c" style="flex:1.2;background:var(--sea)"></span>
+              <span class="c" style="flex:2;background:var(--beach)"></span>
+              <span class="c" style="flex:1.6;background:var(--sand)"></span>
+              <span class="c" style="flex:1.2;background:var(--mountain)"></span>
+            </div>
+            <div class="row r2"><span class="txt" style="margin-left:8%;width:40%">Hoje eu vou mostrar…</span></div>
+            <div class="row r3"><span class="fx" style="margin-left:30%;width:34%">Luz · vazamento</span></div>
+            <div class="row r4"><span class="mus" id="wave"></span></div>
+            <span class="head"></span>
+          </div>
+        </div>
+        <div class="float f1"><span class="chip">CC</span><span><b>Legendas automáticas</b><small>geradas no aparelho</small></span></div>
+        <div class="float f2"><span class="chip">AI</span><span><b>Voz neural</b><small>narração em português</small></span></div>
+        <div class="float f3"><span class="chip">4K</span><span><b>Exportação 4K</b><small>sem marca-d'água</small></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div class="wrap">
+      <div><strong>100% local</strong><span>vídeos e IA no aparelho</span></div>
+      <div><strong>Sem conta</strong><span>abra e comece a editar</span></div>
+      <div><strong>Até 4K</strong><span>sem marca-d'água</span></div>
+      <div><strong>Offline</strong><span>edita sem internet</span></div>
+    </div>
+  </div>
+
+  <section id="recursos">
+    <div class="wrap">
+      <span class="kicker">Recursos</span>
+      <h2>Tudo que um vídeo bom precisa.<br><strong>Num app leve.</strong></h2>
+      <p class="sub">Feito para rodar bem até em celulares de entrada, com o mesmo cuidado de um editor de computador.</p>
+
+      <div class="grid">
+        <article class="card">
+          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4"/></svg></span>
+          <h3>Timeline multifaixas</h3>
+          <p>Vídeo, texto, efeitos, música e voz em trilhas separadas, com cortes, transições e ímã.</p>
+        </article>
+        <article class="card">
+          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM7 15h4M13 15h4M7 11h10"/></svg></span>
+          <h3>Legendas automáticas</h3>
+          <p>Reconhecimento de fala em português no próprio aparelho, com estilo karaokê palavra por palavra.</p>
+        </article>
+        <article class="card">
+          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+          <h3>Vozes neurais e narração</h3>
+          <p>Transforme texto em fala natural ou grave com teleprompter e redução de ruído.</p>
+        </article>
+        <article class="card wide">
+          <div>
+            <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></span>
+            <h3>Cor de cinema</h3>
+            <p>Curvas, HSL por cor, rodas de cor, filtros e LUTs .cube — com antes e depois na hora.</p>
+          </div>
+          <div class="wheels" aria-hidden="true">
+            <span class="wheel"><i style="left:62%;top:66%;background:#2D8A9A"></i></span>
+            <span class="wheel"><i style="left:50%;top:50%;background:#8E8E93"></i></span>
+            <span class="wheel"><i style="left:34%;top:30%;background:#FF9F0A"></i></span>
+          </div>
+        </article>
+        <article class="card">
+          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7M16 5h6M19 2v6M21 15l-5-5L5 21"/></svg></span>
+          <h3>Chroma key e sobreposição</h3>
+          <p>Vídeo sobre vídeo, fundo verde, remover fundo com IA e keyframes de movimento.</p>
+        </article>
+        <article class="card">
+          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9h9zM8.5 14.5a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg></span>
+          <h3>Animações e stickers</h3>
+          <p>14 animações de entrada e saída, stickers, emojis e chamadas como “Inscreva-se”.</p>
+        </article>
+        <article class="card">
+          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></span>
+          <h3>Biblioteca grátis</h3>
+          <p>Músicas lo-fi, efeitos sonoros e animações liberados para usar, inclusive em vídeos monetizados.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacidade" class="privacy">
+    <div class="wrap pv">
+      <div>
+        <span class="kicker">Privacidade</span>
+        <h2>Seus vídeos <strong>nunca</strong> saem do seu aparelho.</h2>
+        <p class="sub">O Lumo não tem servidor de vídeos, não pede conta e não envia seus projetos para ninguém. A inteligência artificial roda no seu celular ou computador.</p>
+        <ul class="checks">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9F0A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Legendas e vozes geradas localmente</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9F0A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Edita e exporta sem internet</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9F0A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Anúncios só quando você escolhe, com consentimento</li>
+        </ul>
+        <p class="note"><a href="https://lumo-privacidade.vercel.app/">Leia a Política de Privacidade completa →</a></p>
+      </div>
+      <div class="device" aria-hidden="true">
+        <div class="flow">
+          <div>🎬 Seu vídeo<b>no aparelho</b></div>
+          <div>🗣️ Reconhecimento de fala<b>no aparelho</b></div>
+          <div>🎙️ Voz neural<b>no aparelho</b></div>
+          <div>📦 Exportação MP4<b>no aparelho</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="planos">
+    <div class="wrap">
+      <span class="kicker">Planos</span>
+      <h2>Grátis de verdade.<br><strong>Pro se você quiser.</strong></h2>
+      <p class="sub">Editar, cortar, colorir e exportar em 720p e 1080p é grátis e sem marca-d'água. Os recursos avançados são liberados assistindo a um anúncio curto — ou de vez com o Lumo Pro.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Lumo</h3>
+          <p class="price">Grátis</p>
+          <ul>
+            <li>Timeline, cortes, transições e efeitos</li>
+            <li>Chroma key, sobreposição e stickers</li>
+            <li>Teleprompter e narração</li>
+            <li>Exportação 720p e 1080p sem marca-d'água</li>
+            <li>4K, legendas e vozes neurais com um anúncio curto</li>
+          </ul>
+        </div>
+        <div class="plan pro">
+          <h3>Lumo <span class="grad-text">Pro</span> <span class="tag">EM BREVE</span></h3>
+          <p class="price">R$ 4,90 <small>/ mês · ou R$ 39,90 / ano</small></p>
+          <ul>
+            <li>Sem nenhum anúncio</li>
+            <li>Exportação 4K liberada</li>
+            <li>Legendas automáticas liberadas</li>
+            <li>Vozes neurais liberadas</li>
+            <li>Novos recursos Pro primeiro</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">Preços de referência; os valores finais aparecem na Google Play.</p>
+    </div>
+  </section>
+
+  <section id="perguntas" style="padding-top: 0">
+    <div class="wrap">
+      <span class="kicker">Perguntas</span>
+      <h2><strong>Dúvidas comuns</strong></h2>
+      <div class="faq">
+        <details><summary>Quando o Lumo chega na Google Play?</summary><p>Estamos nos testes finais. A versão para Android será publicada na Google Play em breve, e a versão para Windows logo depois.</p></details>
+        <details><summary>Preciso de internet para editar?</summary><p>Não. Você edita e exporta sem internet. A internet só é usada para baixar modelos de IA e vozes na primeira vez, a biblioteca de músicas e, se você quiser, os anúncios que liberam recursos avançados. Sem internet, há usos gratuitos todo mês.</p></details>
+        <details><summary>O vídeo exportado tem marca-d'água?</summary><p>Nunca. Nem no plano grátis.</p></details>
+        <details><summary>Meus vídeos são enviados para algum servidor?</summary><p>Não. Vídeos, áudios, projetos, legendas e vozes ficam e são processados no seu aparelho.</p></details>
+        <details><summary>Roda em celular simples?</summary><p>Sim. O Lumo é pensado para celulares de entrada e intermediários, com pré-visualização leve e exportação por hardware.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta-end">
+    <div class="wrap">
+      <h2>Seu próximo vídeo começa <strong class="grad-text">aqui</strong>.</h2>
+      <div class="ctas" style="justify-content:center"><a class="pill light" href="#baixar">Em breve na Google Play</a></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Lumo · Matheus Pereira da Silva</span>
+    <nav aria-label="Rodapé">
+      <a href="https://lumo-privacidade.vercel.app/">Privacidade</a>
+      <a href="mailto:matheus.eduf98@gmail.com">Contato</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // Onda da trilha de música (decorativa).
+  const w = document.getElementById('wave');
+  for (let i = 0; i < 70; i++) {
+    const b = document.createElement('i');
+    b.style.height = (3 + Math.round(Math.abs(Math.sin(i * .7) * Math.cos(i * .23)) * 12)) + 'px';
+    w.appendChild(b);
+  }
+</script>
+</body>
+</html>
